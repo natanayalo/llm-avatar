@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.log
+
+# Virtual environments
+.venv/
+.ovenv/
+env/
+venv/
+
+# VSCode / IDE
+.vscode/
+.idea/
+
+# Data and outputs
+data/
+test.wav
+test.mp3
+*.tmp
+
+# OpenVoice checkpoints and processed artifacts
+OpenVoice/checkpoints/
+OpenVoice/processed/
+
+# Ollama / model caches (optional)
+*.bin
+
+# Misc
+*.DS_Store
+Thumbs.db
