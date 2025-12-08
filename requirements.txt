@@ -1,0 +1,12 @@
+ollama
+pygame
+sounddevice
+soundfile
+openai-whisper
+numpy
+imageio-ffmpeg
+TTS
+python-dotenv
+transformers==4.46.3
+tokenizers==0.20.1
+piper-tts

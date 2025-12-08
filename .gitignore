@@ -25,6 +25,10 @@ test.mp3
 # OpenVoice checkpoints and processed artifacts
 OpenVoice/checkpoints/
 OpenVoice/processed/
+OpenVoice/
+
+# OpenVoice generated speaker embeddings/segments
+processed/
 
 # Ollama / model caches (optional)
 *.bin
