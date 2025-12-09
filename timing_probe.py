@@ -54,12 +54,22 @@ def run_once(mode: str, text: str | None, mute: bool) -> None:
     print(f"Assistant: {reply}")
 
     if not mute:
-        profile = audio.select_profile(reply)
+        profile_hint = audio.select_profile(user_text)
+        profile_used = profile_hint  # for printing
         engine = audio.config.TTS_ENGINE
-        print(f"[tts] engine={engine}, profile={profile.get('name', 'unknown')} ({profile.get('voice')})")
-        if engine == "piper":
-            print(f"[tts] piper model={audio.config.PIPER_MODEL_PATH}")
-        asyncio.run(audio.speak(reply))
+        if engine == "openvoice":
+            speaker = (
+                audio._select_openvoice_speaker(profile_hint)  # type: ignore[attr-defined]
+                if hasattr(audio, "_select_openvoice_speaker")
+                else None
+            )
+            print(f"[tts] engine={engine}, profile={profile_hint.get('name','unknown')} (speaker={speaker or 'default'})")
+        else:
+            voice = profile_hint.get("voice") or profile_hint.get("name", "unknown")
+            print(f"[tts] engine={engine}, profile={profile_hint.get('name', 'unknown')} ({voice})")
+            if engine == "piper":
+                print(f"[tts] piper model={audio.config.PIPER_MODEL_PATH}")
+        asyncio.run(audio.speak(reply, profile_hint=profile_hint))
     t_tts = time.perf_counter()
 
     print(

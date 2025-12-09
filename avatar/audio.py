@@ -66,10 +66,12 @@ def init_audio():
         raise RuntimeError(f"Audio init failed: {exc}") from exc
 
 
-async def speak(text: str):
+async def speak(text: str, profile_hint: dict | None = None):
     """Generate speech audio and play it back."""
     clean_text, profile_override = _extract_action_tags(text)
-    profile = profile_override or select_profile(clean_text)
+    if config.KEEP_ACTION_TAGS:
+        clean_text = text  # preserve original tags when flag is set
+    profile = profile_override or profile_hint or select_profile(clean_text)
     engine = config.TTS_ENGINE.lower()
     if engine == "xtts":
         await _speak_xtts(clean_text, profile)
@@ -101,10 +103,10 @@ def select_profile(text: str) -> dict:
 
 
 def _get_profile(name: str) -> dict:
-    for p in config.EDGE_VOICE_PROFILES:
+    for p in config.VOICE_PROFILES:
         if p["name"] == name:
             return p
-    return config.EDGE_VOICE_PROFILES[0]
+    return config.VOICE_PROFILES[0]
 
 
 def _extract_action_tags(text: str) -> tuple[str, dict | None]:
@@ -212,9 +214,11 @@ async def _speak_xtts(text: str, profile: dict):
         _patch_synthesizer_for_device(device)
         from TTS.api import TTS
 
-        # Force torchaudio to avoid torchcodec; use soundfile backend.
+        # Force torchaudio to avoid torchcodec; use soundfile backend. Suppress noisy warnings.
         with suppress(Exception):
-            torchaudio.set_audio_backend("soundfile")
+            quiet = io.StringIO()
+            with redirect_stdout(quiet), redirect_stderr(quiet):
+                torchaudio.set_audio_backend("soundfile")
 
         if XttsConfig is not None:
             with suppress(Exception):
@@ -262,7 +266,7 @@ async def _speak_xtts(text: str, profile: dict):
 def _select_xtts_speaker(profile: dict) -> str | None:
     """Select an XTTS speaker wav based on profile name (order-based)."""
     if config.XTTS_SPEAKER_WAVS:
-        profile_names = [p["name"] for p in config.EDGE_VOICE_PROFILES]
+        profile_names = [p["name"] for p in config.VOICE_PROFILES]
         try:
             idx = profile_names.index(profile.get("name", "base"))
         except ValueError:

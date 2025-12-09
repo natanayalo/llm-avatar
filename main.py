@@ -65,7 +65,8 @@ def main():
             reply = chat.chat(user_text, history)
             print(f"Assistant: {reply}")
             print("Speaking...")
-            asyncio.run(audio.speak(reply))
+            profile_hint = audio.select_profile(user_text)
+            asyncio.run(audio.speak(reply, profile_hint=profile_hint))
     except KeyboardInterrupt:
         print("\nGoodbye!")
 

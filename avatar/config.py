@@ -7,7 +7,7 @@ MODEL_NAME = "openhermes:7b-mistral-v2.5-q4_K_M"
 
 # Ollama generation options (tune for latency vs richness)
 LLM_OPTIONS = {
-    "num_predict": 80,      # cap tokens to keep replies short
+    "num_predict": 160,      # cap tokens; increase for longer replies
     "temperature": 0.7,
 }
 
@@ -40,15 +40,15 @@ PIPER_LENGTH_SCALE = float(os.getenv("PIPER_LENGTH_SCALE", "1.0"))
 PIPER_NOISE_SCALE = float(os.getenv("PIPER_NOISE_SCALE", "0.667"))
 PIPER_NOISE_W = float(os.getenv("PIPER_NOISE_W", "0.8"))
 
-# Edge voice profiles to add variation
-EDGE_VOICE_PROFILES = [
-    {"name": "base", "voice": "en-US-LunaNeural"},
-    {"name": "bright", "voice": "en-US-NancyMultilingualNeural"},
-    {"name": "casual", "voice": "en-US-SaraNeural"},
-    {"name": "romantic", "voice": "en-GB-SoniaNeural", "pitch": "-2Hz", "rate": "-5%"},
-    {"name": "enthusiastic", "voice": "en-US-AvaNeural", "rate": "+5%", "pitch": "+1Hz"},
-    {"name": "evil", "voice": "en-US-AvaNeural"},
-    {"name": "whisper", "voice": "en-GB-AdaMultilingualNeural", "pitch": "-4Hz", "rate": "-5%"},
+# Voice profiles (engine-agnostic)
+VOICE_PROFILES = [
+    {"name": "base"},
+    {"name": "bright"},
+    {"name": "casual"},
+    {"name": "romantic"},
+    {"name": "enthusiastic"},
+    {"name": "evil"},
+    {"name": "whisper"},
 ]
 
 # Keyword cues to pick a profile (checked in order)
@@ -64,6 +64,9 @@ SYSTEM_PROMPT = """You are a friendly, engaging anime-style virtual assistant.
 Be expressive, playful, and stay fully in character at all times."""
 
 HISTORY_MAX_MESSAGES = 12
+
+# Keep action tags (e.g., *giggles*) in TTS input if set to "1".
+KEEP_ACTION_TAGS = os.getenv("KEEP_ACTION_TAGS", "0") == "1"
 
 # Voice activity detection and recording parameters
 SAMPLE_RATE = 16000

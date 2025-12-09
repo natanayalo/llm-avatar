@@ -11,6 +11,7 @@ __pycache__/
 .ovenv/
 env/
 venv/
+.env
 
 # VSCode / IDE
 .vscode/
